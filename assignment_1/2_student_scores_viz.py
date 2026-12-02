@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Assignment 1.2 — Data Processing and Visualization
+Assignment 1.2: Data Processing and Visualization
 Fetches student test scores from a REST API endpoint, validates the payload,
 computes summary statistics (mean, min, max), and generates a bar chart.
 
@@ -124,7 +124,7 @@ def render_bar_chart(
             color="#F9FAFB",
         )
 
-    ax.set_title(f"{assessment} — Score Distribution", fontsize=14, fontweight="bold", pad=14, color="#F9FAFB")
+    ax.set_title(f"{assessment} - Score Distribution", fontsize=14, fontweight="bold", pad=14, color="#F9FAFB")
     ax.set_ylabel("Score (out of 100)", fontsize=11, color="#D1D5DB")
     ax.set_ylim(0, 108)
     ax.grid(axis="y", linestyle=":", alpha=0.35, color="#4B5563")

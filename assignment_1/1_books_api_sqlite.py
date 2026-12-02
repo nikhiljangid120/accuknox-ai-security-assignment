@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Assignment 1.1 — API Data Retrieval and Storage
+Assignment 1.1: API Data Retrieval and Storage
 Fetches book metadata (title, author, publication_year) from the Open Library
 REST API, persists it idempotently into a local SQLite database using
 parameterized queries, and displays the stored records.

@@ -1,9 +1,9 @@
-# Assignment 3 — Project Showcase
+# Assignment 3: Project Showcase
 
 ## Project Link
-**[Unified MCP Gateway: Agentic Tool Orchestration Platform](https://github.com/nikhiljangid120/team-mcp-gateway)**
+[Unified MCP Gateway: Agentic Tool Orchestration Platform](https://github.com/nikhiljangid120/team-mcp-gateway)
 
-## 3 Lines on Why It’s Hard
-1. **Collision-free routing & dynamic discovery across 31 tools**: Aggregating 3 heterogeneous upstream Model Context Protocol (MCP) servers behind one unified gateway required deterministic namespace isolation, schema normalization, and request routing without breaking LLM tool-calling contracts.
-2. **Enforcing least-privilege security boundaries on agentic actions**: Implementing a custom NestJS WordPress/WooCommerce adapter with role-based access control (`Admin`/`Member`) and scoped API key authentication ensured an LLM cannot escalate privileges or trigger unauthorized store mutations.
-3. **Stateful Kubernetes (K3s) orchestration with full execution observability**: Containerizing microservices on K3s on an Azure VM while persisting complete tool execution histories and per-call latencies in PostgreSQL required solving pod networking, secret management, and failure-safe audit logging.
+## 3 Lines on Why It Was Hard
+1. Routing 31 tools across 3 separate upstream MCP servers through one gateway required namespace isolation and schema normalization so tool calls wouldn't collide or break LLM contracts.
+2. Building the custom NestJS WooCommerce adapter meant enforcing strict RBAC (`Admin`/`Member`) and API key auth so an LLM assistant could not trigger unauthorized store actions.
+3. Running the microservices on Kubernetes (K3s) on an Azure VM while logging every tool execution and its latency to PostgreSQL required debugging pod networking, persistent state, and failure recovery.

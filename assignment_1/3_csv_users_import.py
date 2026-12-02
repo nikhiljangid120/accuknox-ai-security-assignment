@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Assignment 1.3 — CSV Data Import to a Database
+Assignment 1.3: CSV Data Import to a Database
 Reads user records from a CSV file, validates names and email addresses,
 quarantines/logs malformed rows, and performs idempotent parameterized upserts
 into a local SQLite database.
