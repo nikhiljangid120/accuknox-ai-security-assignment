@@ -1,0 +1,9 @@
+name,email,role
+Nikhil Jangid,nikhiljangid343@gmail.com,engineer
+Aarav Sharma,aarav.sharma@example.com,analyst
+Diya Nair,diya.nair@example.com,admin
+Kabir Mehta,kabir.mehta@example.com,viewer
+Invalid User,not-an-email,viewer
+Duplicate Entry,aarav.sharma@example.com,lead_analyst
+,missing.name@example.com,viewer
+Meera Iyer,MEERA.IYER@EXAMPLE.COM,engineer

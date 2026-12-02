@@ -1,0 +1,9 @@
+# Private / local-only notes (not for GitHub)
+VIDEO_WALKTHROUGH_SCRIPT.md
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store

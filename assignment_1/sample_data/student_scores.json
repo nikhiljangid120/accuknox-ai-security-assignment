@@ -1,0 +1,13 @@
+{
+  "assessment": "AI & Systems Security Fundamentals",
+  "students": [
+    {"id": "S001", "name": "Aarav Sharma", "score": 88.5},
+    {"id": "S002", "name": "Diya Nair", "score": 94.0},
+    {"id": "S003", "name": "Kabir Mehta", "score": 76.0},
+    {"id": "S004", "name": "Meera Iyer", "score": 91.5},
+    {"id": "S005", "name": "Rohan Verma", "score": 68.0},
+    {"id": "S006", "name": "Ananya Gupta", "score": 84.5},
+    {"id": "S007", "name": "Vikram Rao", "score": 79.0},
+    {"id": "S008", "name": "Sneha Kulkarni", "score": 96.0}
+  ]
+}
