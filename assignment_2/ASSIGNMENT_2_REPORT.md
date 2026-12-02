@@ -1,23 +1,21 @@
-# Assignment 2: AI/LLM Architecture and Vector Databases
+# Assignment 2: AI, LLM Architecture, and Vector Databases
 
 Candidate: Nikhil Jangid (nikhiljangid343@gmail.com)
 
-## 1. Self-Rating (A / B / C)
+## 1. Self-Rating
 
-Scale: A = can code independently, B = can code under supervision, C = little or no understanding.
+Rating scale: A = can code independently, B = can code under supervision, C = little or no understanding.
 
-| Area | Rating | Notes |
-| :--- | :---: | :--- |
-| **LLM** | **A** | Built RAG pipelines (`pgvector` + BM25, SSE streaming, similarity threshold filtering) and an MCP gateway orchestrating 31 tools with RBAC and audit logging. |
-| **AI** | **A** | Built agentic tool-calling workflows, an adaptive learning platform (IEEE SEISAE 2026), and an automated AI code complexity tool. |
-| **ML** | **B** | Worked with embeddings, cosine similarity, and hybrid ranking; can implement and tune classical ML pipelines with supervision. |
-| **Deep Learning** | **B** | Used pre-trained transformer and embedding models in projects; can implement or fine-tune custom models in PyTorch under supervision. |
+- **LLM: A** - I have built RAG pipelines (`pgvector` + BM25, SSE streaming, similarity threshold filtering) and an MCP gateway that connects an LLM to 31 tools with RBAC and audit logging.
+- **AI: A** - I have built agentic tool-calling workflows, an adaptive learning system (published at IEEE SEISAE 2026), and an automated AI code complexity analyzer.
+- **ML: B** - I understand and use embeddings, cosine similarity, and hybrid ranking in my projects, and I can build or tune classical ML pipelines with some guidance.
+- **Deep Learning: B** - I have integrated pre-trained transformer and embedding models, and I can implement or fine-tune custom models in PyTorch under supervision.
 
 ---
 
 ## 2. Key Architectural Components of an LLM-Based Chatbot
 
-A production LLM chatbot needs more than a prompt sent to a model API. In an enterprise or security setting, I break it into these components:
+When building a chatbot that goes beyond a basic demo, I break the system into these parts:
 
 ```mermaid
 flowchart TB
@@ -41,47 +39,45 @@ flowchart TB
     Orchestrator --> Audit[(8. Audit & Latency Logs)]
 ```
 
-### How Each Part Works
-1. **Document Ingestion & Chunking**: Parses PDFs/docs, splits them into overlapping chunks, generates embeddings, and attaches metadata (tenant, role, source).
-2. **Input Guardrails & DLP**: Scans user prompts for prompt-injection patterns and masks PII or API keys before sending data to external models.
-3. **Orchestrator & Memory**: Tracks recent conversation turns and decides whether to answer directly, run retrieval, or call an external tool.
-4. **Hybrid Retrieval + Similarity Threshold**: Combines vector search (meaning) with BM25 keyword search (exact terms like error codes or CVE IDs). Dropping chunks below a similarity threshold reduces hallucinations.
-5. **Tool Layer (MCP)**: Exposes external APIs or DBs through typed schemas with RBAC and input validation, treating LLM-generated arguments as untrusted input.
-6. **Streaming & Output Check**: Streams tokens over Server-Sent Events (SSE) with source citations, and checks outputs for leaked secrets before returning to the user.
-7. **Audit & Evals**: Logs token counts, retrieval scores, and tool latencies to debug failures and measure accuracy.
+1. **Ingestion and Chunking**: Documents (PDFs, markdown, logs) are parsed, split into chunks with some overlap, embedded, and stored with metadata like `tenant_id`, `role`, and `source`.
+2. **Input Guardrails and DLP**: Before a prompt hits the LLM, it gets checked for prompt injection attempts and scanned for PII or API keys so sensitive data doesn't leak out.
+3. **Orchestrator and Conversation Memory**: Keeps track of recent chat turns and decides whether to answer directly, search the knowledge base, or call a tool.
+4. **Hybrid Retrieval + Similarity Cutoff**: Combines vector search (for meaning) with BM25 keyword search (for exact strings like CVE IDs or error codes). Filtering out chunks below a similarity threshold helps stop hallucinations.
+5. **Tool Execution (MCP)**: Any external API or database access goes through typed tool schemas with RBAC and input validation, because LLM-generated arguments should not be trusted blindly.
+6. **LLM Streaming and Output Check**: Streams tokens back using Server-Sent Events (SSE) with source citations, and runs a final check so secrets or policy violations don't reach the user.
+7. **Audit Logging**: Saves token usage, retrieval scores, and tool latencies to a database so issues can be traced later.
 
 ---
 
-## 3. Vector Databases and Selection for a Hypothetical Problem
+## 3. Vector Databases and Choosing One for a Problem
 
 ### What is a Vector Database?
-A vector database stores high-dimensional embeddings (lists of floats produced by an embedding model) along with metadata and text payloads, and searches them using Approximate Nearest Neighbor (ANN) algorithms.
+A vector database stores embeddings (lists of floats generated by an embedding model) alongside metadata and text, and lets you search by similarity using Approximate Nearest Neighbor (ANN) algorithms.
 
-Instead of B-tree exact lookups, vector DBs use indexes like **HNSW** (a multi-layer graph that gives fast, high-recall search in memory) or **IVF-PQ** (clustering + quantization to save RAM on very large datasets). Distance is usually measured with cosine similarity, dot product, or L2, combined with metadata filters (for example, filtering by `tenant_id` or `role`).
+Unlike normal SQL B-tree indexes that look up exact values or ranges, vector DBs use indexes like **HNSW** (a graph-based index that gives fast search with high recall in memory) or **IVF-PQ** (which clusters and compresses vectors to save RAM at large scale). Similarity is measured using cosine similarity, dot product, or L2 distance, usually combined with metadata filters (for example, `WHERE tenant_id = 'org_a'`).
 
 ### Hypothetical Problem
-Suppose we need an internal **Security Runbook & CVE Triage Assistant** for a multi-tenant company:
-* **Scale**: 500,000+ documents (SOC runbooks, KubeArmor/Kubernetes policies, incident reports, CVE advisories).
-* **Requirements**:
-  1. Strict tenant/RBAC isolation via metadata filtering (`tenant_id`, `clearance`).
-  2. Hybrid search: users ask natural questions (*"how to block container privilege escalation"*) and search exact IDs (*`CVE-2024-3094`*, *`CAP_SYS_ADMIN`*).
-  3. Self-hosted inside the company's Kubernetes cluster (sensitive security docs cannot leave the VPC).
-  4. Fast retrieval (under ~30 ms p95).
+Say we need an internal **Security Runbook and CVE Assistant** for a multi-tenant setup:
+- Around 500,000+ documents (SOC runbooks, Kubernetes/KubeArmor policies, incident notes, and CVE advisories).
+- Strict tenant isolation via metadata filters so one team never sees another team's incident data.
+- Queries mix natural language (*"how to block container privilege escalation"*) with exact IDs (*`CVE-2024-3094`*, *`CAP_SYS_ADMIN`*).
+- Must run self-hosted inside our own Kubernetes cluster (sensitive security docs cannot go to a public SaaS).
+- Target retrieval latency under ~30 ms p95.
 
 ### Comparison
 
-| Feature | **Qdrant** | **pgvector (PostgreSQL)** | **Milvus** | **Pinecone** |
+| Feature | Qdrant | pgvector (Postgres) | Milvus | Pinecone |
 | :--- | :--- | :--- | :--- | :--- |
-| **Hosting** | Self-hosted (Docker/K8s) or Cloud | Self-hosted (Postgres extension) | Distributed K8s cluster | Managed SaaS |
-| **Hybrid Search** | Native (Dense + Sparse) | Postgres `tsvector`/BM25 + `pgvector` | Native | Native |
-| **Filtered Search** | Very fast (filter-aware HNSW) | Good under ~1M rows; needs tuning at scale | Very fast | Very fast |
-| **Ops Overhead** | Low (single Rust binary / StatefulSet) | Very low if Postgres already exists | High (`etcd`, `MinIO`, etc.) | None (managed) |
-| **VPC Privacy** | Full control | Full control | Full control | SaaS by default |
+| Hosting | Self-hosted (Docker/K8s) or Cloud | Self-hosted (Postgres extension) | Distributed K8s cluster | Managed SaaS |
+| Hybrid Search | Native (Dense + Sparse) | Postgres `tsvector`/BM25 + `pgvector` | Native | Native |
+| Filtered Search | Fast (filter-aware HNSW) | Good under ~1M rows; needs tuning later | Fast | Fast |
+| Ops Complexity | Low (single Rust binary / StatefulSet) | Very low if Postgres is already running | High (`etcd`, `MinIO`, etc.) | None (managed) |
+| Data Residency | Full control | Full control | Full control | SaaS by default |
 
-### Choice: **Qdrant**
-I would pick **Qdrant** for this problem for three practical reasons:
-1. **Filter-aware HNSW**: Every query here requires `tenant_id` and role filters. Standard post-filtering hurts recall when a tenant only owns a small slice of the data, whereas Qdrant handles filtered HNSW natively with low latency.
-2. **Native Hybrid Search & Quantization**: It supports dense + sparse vectors in one collection (good for mixing natural language with exact CVE IDs) and scalar quantization to cut memory usage inside K8s.
-3. **Simple K8s Deployment**: It runs as a clean StatefulSet without Milvus's extra moving parts, while keeping all data inside our private VPC (which rules out standard Pinecone SaaS).
+### Which One I Would Pick: Qdrant
+For this setup, I would go with **Qdrant**:
+1. **Filter-aware HNSW**: Every query needs `tenant_id` and role filters. Plain post-filtering can ruin recall when a tenant only owns a small percentage of the index, whereas Qdrant handles filtered HNSW directly without losing speed.
+2. **Dense + Sparse Hybrid Search**: Having native sparse vectors alongside dense vectors makes it easy to match both natural questions and exact CVE/syscall names, and quantization keeps RAM usage down in K8s.
+3. **Clean K8s Footprint**: It deploys as a simple StatefulSet without needing `etcd` or `MinIO` like Milvus, and keeps all data inside our VPC (unlike standard Pinecone SaaS).
 
-*(If the dataset stays smaller and we already rely on PostgreSQL for user/audit tables, like in my `RAG-Chatbot` project, `pgvector` + Postgres BM25 is a solid choice so we only manage one database.)*
+*(If the dataset is smaller and we already use PostgreSQL for user permissions and audit logs, like I did in `RAG-Chatbot`, then `pgvector` + Postgres BM25 is often simpler since there is only one database to run.)*

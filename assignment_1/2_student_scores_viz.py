@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """
-Assignment 1.2: Data Processing and Visualization
-Fetches student test scores from a REST API endpoint, validates the payload,
-computes summary statistics (mean, min, max), and generates a bar chart.
+Assignment 1.2: Fetch student test scores from an API, compute the average,
+and plot a bar chart.
 
-If --api-url is not provided, spins up an ephemeral local HTTP REST server
-serving sample_data/student_scores.json so the script runs reproducibly offline
-or behind strict firewalls while still exercising real HTTP GET + JSON parsing.
+If --api-url is omitted, starts a local HTTP server for sample_data/student_scores.json
+so the script still runs a real HTTP GET request and works offline.
 """
 
 from __future__ import annotations
@@ -22,10 +20,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -34,7 +29,6 @@ DEFAULT_CHART_PATH = BASE_DIR / "outputs" / "student_scores_bar_chart.png"
 
 
 def start_local_mock_api(json_path: Path) -> tuple[http.server.ThreadingHTTPServer, str]:
-    """Start a lightweight ephemeral REST API server for reproducible demos."""
     payload = json_path.read_bytes()
 
     class ScoresHandler(http.server.BaseHTTPRequestHandler):
@@ -50,7 +44,7 @@ def start_local_mock_api(json_path: Path) -> tuple[http.server.ThreadingHTTPServ
                 self.end_headers()
 
         def log_message(self, format: str, *args: object) -> None:  # noqa: A002
-            return  # Keep stdout clean
+            return
 
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), ScoresHandler)
     port = server.server_address[1]
@@ -60,7 +54,6 @@ def start_local_mock_api(json_path: Path) -> tuple[http.server.ThreadingHTTPServ
 
 
 def fetch_scores(api_url: str, timeout_sec: int = 10) -> tuple[str, list[tuple[str, float]]]:
-    """Fetch and validate student score records from a REST API."""
     req = urllib.request.Request(api_url, headers={"Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
         if resp.status != 200:
@@ -79,7 +72,7 @@ def fetch_scores(api_url: str, timeout_sec: int = 10) -> tuple[str, list[tuple[s
         if not name:
             continue
         if not (0.0 <= score <= 100.0):
-            raise ValueError(f"Out-of-range score for {name}: {score}")
+            raise ValueError(f"Score out of range for {name}: {score}")
         validated.append((name, score))
 
     return assessment, validated
@@ -91,7 +84,6 @@ def render_bar_chart(
     avg_score: float,
     output_path: Path,
 ) -> None:
-    """Create a clean, annotated bar chart of student scores with average line."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
     names = [s[0] for s in students]
     scores = [s[1] for s in students]
@@ -139,7 +131,7 @@ def render_bar_chart(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Fetch student scores from API, compute average, and plot bar chart.")
+    parser = argparse.ArgumentParser(description="Fetch student scores, compute average, and plot bar chart.")
     parser.add_argument("--api-url", default=None, help="Optional external REST API URL")
     parser.add_argument("--output", type=Path, default=DEFAULT_CHART_PATH, help="Output chart PNG path")
     args = parser.parse_args()

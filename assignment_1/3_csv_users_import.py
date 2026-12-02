@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """
-Assignment 1.3: CSV Data Import to a Database
-Reads user records from a CSV file, validates names and email addresses,
-quarantines/logs malformed rows, and performs idempotent parameterized upserts
-into a local SQLite database.
+Assignment 1.3: Read users from a CSV file, validate them, and insert into SQLite.
 """
 
 from __future__ import annotations
@@ -15,10 +12,7 @@ import re
 import sqlite3
 from pathlib import Path
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -29,7 +23,6 @@ EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 
 
 def init_db(conn: sqlite3.Connection) -> None:
-    """Initialize users table with unique normalized email constraint."""
     with conn:
         conn.execute(
             """
@@ -45,7 +38,6 @@ def init_db(conn: sqlite3.Connection) -> None:
 
 
 def import_csv_to_sqlite(csv_path: Path, db_path: Path) -> tuple[int, int]:
-    """Validate and upsert CSV rows into SQLite; returns (valid_count, skipped_count)."""
     if not csv_path.exists():
         raise FileNotFoundError(f"CSV file not found: {csv_path}")
 

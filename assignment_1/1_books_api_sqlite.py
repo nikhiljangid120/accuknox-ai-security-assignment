@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """
-Assignment 1.1: API Data Retrieval and Storage
-Fetches book metadata (title, author, publication_year) from the Open Library
-REST API, persists it idempotently into a local SQLite database using
-parameterized queries, and displays the stored records.
+Assignment 1.1: Fetch books from a REST API, store them in SQLite, and print them.
 """
 
 from __future__ import annotations
@@ -19,10 +16,7 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "outputs" / "books.db"
@@ -42,7 +36,6 @@ def fetch_books_from_api(
     timeout_sec: int = 10,
     max_retries: int = 3,
 ) -> list[BookRecord]:
-    """Fetch book records from Open Library REST API with retry/backoff."""
     params = urllib.parse.urlencode(
         {
             "q": query,
@@ -72,7 +65,7 @@ def fetch_books_from_api(
 
     docs = payload.get("docs", [])
     if not isinstance(docs, list):
-        raise ValueError("Invalid API response shape: 'docs' is not a list")
+        raise ValueError("Invalid API response: 'docs' is not a list")
 
     records: list[BookRecord] = []
     for item in docs:
@@ -89,7 +82,6 @@ def fetch_books_from_api(
 
 
 def init_db(conn: sqlite3.Connection) -> None:
-    """Create the books table with a uniqueness constraint for idempotent upserts."""
     with conn:
         conn.execute(
             """
@@ -106,7 +98,6 @@ def init_db(conn: sqlite3.Connection) -> None:
 
 
 def upsert_books(conn: sqlite3.Connection, books: list[BookRecord]) -> int:
-    """Insert or update books inside a single atomic transaction."""
     with conn:
         conn.executemany(
             """
@@ -122,7 +113,6 @@ def upsert_books(conn: sqlite3.Connection, books: list[BookRecord]) -> int:
 
 
 def display_books(conn: sqlite3.Connection) -> None:
-    """Query and print stored books in a clean aligned table."""
     rows = conn.execute(
         "SELECT id, title, author, publication_year FROM books ORDER BY id ASC"
     ).fetchall()
@@ -140,14 +130,14 @@ def display_books(conn: sqlite3.Connection) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch books from REST API and store in SQLite.")
     parser.add_argument("--query", default="cybersecurity", help="Search query for Open Library API")
-    parser.add_argument("--limit", type=int, default=12, help="Maximum number of books to fetch")
-    parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH, help="Output SQLite database path")
+    parser.add_argument("--limit", type=int, default=12, help="Max number of books to fetch")
+    parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH, help="Output SQLite DB path")
     args = parser.parse_args()
 
     args.db.parent.mkdir(parents=True, exist_ok=True)
     logger.info("Fetching up to %d books for query='%s'...", args.limit, args.query)
     books = fetch_books_from_api(query=args.query, limit=args.limit)
-    logger.info("Parsed %d valid book records from API.", len(books))
+    logger.info("Parsed %d valid book records.", len(books))
 
     with sqlite3.connect(args.db) as conn:
         init_db(conn)

@@ -1,9 +1,8 @@
 # Assignment 3: Project Showcase
 
-## Project Link
-[Unified MCP Gateway: Agentic Tool Orchestration Platform](https://github.com/nikhiljangid120/team-mcp-gateway)
+Project link: https://github.com/nikhiljangid120/team-mcp-gateway
 
-## 3 Lines on Why It Was Hard
-1. Routing 31 tools across 3 separate upstream MCP servers through one gateway required namespace isolation and schema normalization so tool calls wouldn't collide or break LLM contracts.
-2. Building the custom NestJS WooCommerce adapter meant enforcing strict RBAC (`Admin`/`Member`) and API key auth so an LLM assistant could not trigger unauthorized store actions.
-3. Running the microservices on Kubernetes (K3s) on an Azure VM while logging every tool execution and its latency to PostgreSQL required debugging pod networking, persistent state, and failure recovery.
+Why it was hard (3 lines):
+1. Routing 31 tools from 3 different upstream MCP servers through one gateway meant normalizing tool schemas and isolating namespaces so tool names never clashed.
+2. Writing the custom NestJS WooCommerce adapter required strict RBAC (Admin/Member) and API key checks so an LLM assistant could not trigger unauthorized store actions.
+3. Deploying the services on K3s (Azure VM) while logging every tool call and its latency to PostgreSQL meant debugging pod networking, persistent storage, and failure handling end to end.
